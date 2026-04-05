@@ -25,7 +25,9 @@ public class CloudController {
     @PostMapping("/file")
     public ResponseEntity<Void> uploadFile(@NotNull @RequestParam("file") MultipartFile multipartFile,
                                            @RequestParam("filename") String fileName) {
-        log.info("Получили файл на загрузку: {}", fileName);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username =auth.getName();
+        log.info("Получили файл на загрузку {} от пользователя {}", fileName, username);
         if (cloudService.uploadFile(multipartFile, fileName)) {
             return new ResponseEntity<>(HttpStatus.OK);
         }
@@ -35,7 +37,9 @@ public class CloudController {
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_WRITE')")
     @DeleteMapping("/file")
     public ResponseEntity<Void> deleteFile(@RequestParam String filename) {
-        log.info("Начинаем искать файл {} для удаления", filename);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username =auth.getName();
+        log.info("Начинаем искать файл {} от пользователя {} для удаления", filename, username);
         if (cloudService.deleteFile(filename)) {
             return new ResponseEntity<>(HttpStatus.OK);
         }
